@@ -162,12 +162,12 @@ def test_llm_parsing():
     
     try:
         parser = ParserAgent()
-        print("✓ ParserAgent initialized with Claude API")
+        print("[OK] ParserAgent initialized with Claude API")
         print("  Note: Full test requires a real PDF file")
         print("  Usage: parser.parse_workflow('path/to/resume.pdf')")
         return True
     except Exception as e:
-        print(f"✗ Error initializing ParserAgent: {e}")
+        print(f"[FAIL] Error initializing ParserAgent: {e}")
         print("  Make sure ANTHROPIC_API_KEY is set in .env")
         return False
 
@@ -183,10 +183,10 @@ def test_validation():
             phone="+1234567890",
             location=Location(city="City", country="Country")
         )
-        print("✗ Should have failed on invalid email")
+        print("[FAIL] Should have failed on invalid email")
         return False
     except ValueError as e:
-        print(f"✓ Email validation working: {e}")
+        print(f"[OK] Email validation working: {e}")
     
     try:
         # Test valid email
@@ -196,9 +196,9 @@ def test_validation():
             phone="+1234567890",
             location=Location(city="City", country="Country")
         )
-        print("✓ Valid email accepted")
+        print("[OK] Valid email accepted")
     except ValueError as e:
-        print(f"✗ Unexpected error: {e}")
+        print(f"[FAIL] Unexpected error: {e}")
         return False
     
     try:
@@ -209,10 +209,10 @@ def test_validation():
             phone="123",
             location=Location(city="City", country="Country")
         )
-        print("✗ Should have failed on short phone")
+        print("[FAIL] Should have failed on short phone")
         return False
     except ValueError as e:
-        print(f"✓ Phone validation working: {e}")
+        print(f"[OK] Phone validation working: {e}")
     
     return True
 
@@ -236,7 +236,7 @@ def run_all_tests():
             result = test_func()
             results.append((test_name, "PASS" if result else "FAIL"))
         except Exception as e:
-            print(f"\n✗ Test failed with error: {e}")
+            print(f"\n[FAIL] Test failed with error: {e}")
             import traceback
             traceback.print_exc()
             results.append((test_name, "ERROR"))
@@ -244,7 +244,7 @@ def run_all_tests():
     # Summary
     print_section("Test Summary")
     for test_name, status in results:
-        symbol = "✓" if status == "PASS" else "✗" if status == "FAIL" else "⚠"
+        symbol = "[OK]" if status == "PASS" else "[FAIL]" if status == "FAIL" else "[WARN]"
         print(f"{symbol} {test_name}: {status}")
     
     passed = sum(1 for _, s in results if s == "PASS")

@@ -23,11 +23,8 @@ class ParserAgent:
     
     def __init__(self):
         """Initialize with Claude LLM"""
-        self.llm = ChatAnthropic(
-            model="claude-3-5-sonnet-20241022",  # Use Claude Sonnet
-            temperature=0.1,  # Low temp for structured output
-            api_key=os.getenv("ANTHROPIC_API_KEY")
-        )
+        self.api_key = os.getenv("ANTHROPIC_API_KEY")
+        self.llm = None
         self.parser = ResumeParserUnstructured()
     
     def extract_from_pdf(self, pdf_path: str) -> MasterCV:
@@ -130,6 +127,15 @@ Return ONLY the JSON object, no other text.
 """
         
         try:
+            if not self.llm:
+                if not self.api_key:
+                    print("[Parser] Warning: ANTHROPIC_API_KEY not found in environment. Skipping LLM enhancement.")
+                    return basic_cv
+                self.llm = ChatAnthropic(
+                    model="claude-3-5-sonnet-20241022",  # Use Claude Sonnet
+                    temperature=0.1,  # Low temp for structured output
+                    api_key=self.api_key
+                )
             # Call Claude
             response = self.llm.invoke([
                 SystemMessage(content="You are an expert resume parser. Extract all information and return valid JSON."),
